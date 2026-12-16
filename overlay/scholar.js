@@ -9,7 +9,7 @@
  * 学术域名整体直连，只把必须代理的 Google Scholar 单独前置。
  *
  * 规则顺序（priorityRules 先于 prefixRules 执行）：
- *   1. RULE-SET,google_scholar,学术代理  —— priority 规则，最先命中
+ *   1. RULE-SET,google_scholar,Scholar  —— priority 规则，最先命中
  *   2. RULE-SET,scholar,直连             —— 其余学术域名直连，保留机构 IP 认证
  *
  * 注意：category-scholar-!cn 已 include:google-scholar，若直连规则先执行，
@@ -19,12 +19,12 @@
  * 校外访问时认证方式换成 CARSI / 校园 VPN，直连规则依然适用。
  */
 (() => {
-  const serviceName = '学术代理';
+  const serviceName = 'Scholar';
 
   // 上游按 ruleOptionsEnable[组名] 决定是否生成该分流组、是否注册其 rule-provider
   ruleOptionsEnable[serviceName] = true;
 
-  // 直连规则不随「学术代理」开关关闭而消失，所以该 provider 挂在 baseRuleProviders 上
+  // 直连规则不随「Scholar」开关关闭而消失，所以该 provider 挂在 baseRuleProviders 上
   baseRuleProviders.scholar = {
     ...ruleProviderCommonDomain,
     url: `${ruleSetBaseUrl}geosite/category-scholar-!cn.mrs`,
@@ -36,6 +36,8 @@
     name: serviceName,
     baseOption: selectBaseOption,
     defaultSelected: '默认代理',
+    // 组内附带「直连」选项（与 FCM / Microsoft 等组一致），默认仍走「默认代理」
+    direct: true,
     // priority 规则先于 prefixRules 执行，确保 Scholar 不被下面的直连规则截走
     priority: true,
     providers: {

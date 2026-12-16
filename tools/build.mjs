@@ -99,8 +99,8 @@ if (ruleOptionsEnable.Anthropic !== true) {
   throw new Error('Anthropic 开关没有成功启用');
 }
 
-if (ruleOptionsEnable['学术代理'] !== true) {
-  throw new Error('学术代理开关没有成功启用');
+if (ruleOptionsEnable.Scholar !== true) {
+  throw new Error('Scholar 开关没有成功启用');
 }
 
 const sampleConfig = {
@@ -251,9 +251,9 @@ assert(
 
 // 学术资源断言：出版商域名直连以保留机构 IP 认证；
 // Google Scholar 属于 category-scholar-!cn，必须在直连规则之前走代理
-const scholarProxyGroup = groups.find((group) => group.name === '学术代理');
+const scholarProxyGroup = groups.find((group) => group.name === 'Scholar');
 
-assert(scholarProxyGroup, '没有生成学术代理策略组');
+assert(scholarProxyGroup, '没有生成 Scholar 策略组');
 assert(providers.scholar, '没有生成 scholar Rule Provider');
 assert(
   providers.scholar.behavior === 'domain',
@@ -262,7 +262,7 @@ assert(
 assert(providers.google_scholar, '没有生成 google_scholar Rule Provider');
 
 const scholarDirectRule = 'RULE-SET,scholar,直连';
-const googleScholarRule = 'RULE-SET,google_scholar,学术代理';
+const googleScholarRule = 'RULE-SET,google_scholar,Scholar';
 
 assert(
   rules.filter((rule) => rule === scholarDirectRule).length === 1,
@@ -281,10 +281,11 @@ assert(
     rules.indexOf('RULE-SET,geolocation-!cn,默认代理'),
   '学术直连规则必须位于 geolocation-!cn 兜底之前',
 );
+assert(scholarProxyGroup.proxies.includes('直连'), 'Scholar 策略组缺少「直连」选项');
 assert(
   scholarProxyGroup['default-selected'] === '默认代理' &&
     scholarProxyGroup.proxies.includes('默认代理'),
-  `学术代理的 default-selected 应为「默认代理」，实际为「${scholarProxyGroup['default-selected']}」`,
+  `Scholar 的 default-selected 应为「默认代理」，实际为「${scholarProxyGroup['default-selected']}」`,
 );
 
 // 默认选中断言：default-selected 必须确实存在于该组的 proxies 中，
