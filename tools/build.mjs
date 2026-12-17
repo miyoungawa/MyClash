@@ -249,8 +249,8 @@ assert(
   `Anthropic 的 default-selected 应为「家宽节点」且存在于 proxies 中，实际为「${anthropicGroup['default-selected']}」`,
 );
 
-// 学术资源断言：出版商域名直连以保留机构 IP 认证；
-// Google Scholar 属于 category-scholar-!cn，必须在直连规则之前走代理
+// 学术资源断言：全部学术域名交给 Scholar 组，默认直连以保留机构 IP 认证；
+// Google Scholar 属于 category-scholar-!cn，必须在 Scholar 规则之前单独走代理
 const scholarProxyGroup = groups.find((group) => group.name === 'Scholar');
 
 assert(scholarProxyGroup, '没有生成 Scholar 策略组');
@@ -261,31 +261,31 @@ assert(
 );
 assert(providers.google_scholar, '没有生成 google_scholar Rule Provider');
 
-const scholarDirectRule = 'RULE-SET,scholar,直连';
-const googleScholarRule = 'RULE-SET,google_scholar,Scholar';
+const scholarRule = 'RULE-SET,scholar,Scholar';
+const googleScholarRule = 'RULE-SET,google_scholar,默认代理';
 
 assert(
-  rules.filter((rule) => rule === scholarDirectRule).length === 1,
-  `学术直连规则应出现且仅出现一次：${scholarDirectRule}`,
+  rules.filter((rule) => rule === scholarRule).length === 1,
+  `学术规则应出现且仅出现一次：${scholarRule}`,
 );
 assert(
   rules.filter((rule) => rule === googleScholarRule).length === 1,
   `Google Scholar 规则应出现且仅出现一次：${googleScholarRule}`,
 );
 assert(
-  rules.indexOf(googleScholarRule) < rules.indexOf(scholarDirectRule),
-  'Google Scholar 规则必须位于学术直连规则之前，否则会被直连截走',
+  rules.indexOf(googleScholarRule) < rules.indexOf(scholarRule),
+  'Google Scholar 规则必须位于学术规则之前，否则会被 Scholar 组的直连截走',
 );
 assert(
-  rules.indexOf(scholarDirectRule) <
+  rules.indexOf(scholarRule) <
     rules.indexOf('RULE-SET,geolocation-!cn,默认代理'),
-  '学术直连规则必须位于 geolocation-!cn 兜底之前',
+  '学术规则必须位于 geolocation-!cn 兜底之前',
 );
 assert(scholarProxyGroup.proxies.includes('直连'), 'Scholar 策略组缺少「直连」选项');
 assert(
-  scholarProxyGroup['default-selected'] === '默认代理' &&
-    scholarProxyGroup.proxies.includes('默认代理'),
-  `Scholar 的 default-selected 应为「默认代理」，实际为「${scholarProxyGroup['default-selected']}」`,
+  scholarProxyGroup['default-selected'] === '直连' &&
+    scholarProxyGroup.proxies.includes('直连'),
+  `Scholar 的 default-selected 应为「直连」，实际为「${scholarProxyGroup['default-selected']}」`,
 );
 
 // 默认选中断言：default-selected 必须确实存在于该组的 proxies 中，
