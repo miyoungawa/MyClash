@@ -13,8 +13,8 @@
  *
  * 注意：脚本内有两个数组——
  *   regionDefinitions        用于判定“是否地区节点”（影响节点过滤与「其他节点」归类）
- *   allRegionDefinitions     用于节点匹配与策略组生成，在加载时已复制为
- *                            [...regionDefinitions, ...rateRegionDefinitions]
+ *   allNodeGroupDefinitions  用于节点匹配与策略组生成，在加载时已复制为
+ *                            [...regionDefinitions, ...rateNodeGroupDefinitions, ...homeNodeGroupDefinitions]
  * 所以增删地区都必须同时处理两者，否则会出现
  * 「地区组没有生成、节点却仍被当作地区节点」或「节点匹配不到地区」的问题。
  */
@@ -41,7 +41,7 @@
   ruleOptionsEnable.生成地区自动选择组 = false;
 
   // 1) 移除地区定义（两个数组都要处理）
-  for (const definitions of [regionDefinitions, allRegionDefinitions]) {
+  for (const definitions of [regionDefinitions, allNodeGroupDefinitions]) {
     for (let i = definitions.length - 1; i >= 0; i -= 1) {
       if (shouldRemove(definitions[i])) definitions.splice(i, 1);
     }
@@ -62,16 +62,16 @@
     // 名称按关键词去重：上游可能用「台湾省」，也可能是「台湾」，任一存在即跳过
     const alreadyDefined = (item) => item.name.includes(region.name) || region.name.includes(item.name);
 
-    if (regionDefinitions.some(alreadyDefined) || allRegionDefinitions.some(alreadyDefined)) continue;
+    if (regionDefinitions.some(alreadyDefined) || allNodeGroupDefinitions.some(alreadyDefined)) continue;
 
     regionDefinitions.push(region);
 
-    const rateStartIndex = allRegionDefinitions.findIndex((item) => rateRegionDefinitions.includes(item));
+    const rateStartIndex = allNodeGroupDefinitions.findIndex((item) => rateNodeGroupDefinitions.includes(item));
 
     if (rateStartIndex >= 0) {
-      allRegionDefinitions.splice(rateStartIndex, 0, region);
+      allNodeGroupDefinitions.splice(rateStartIndex, 0, region);
     } else {
-      allRegionDefinitions.push(region);
+      allNodeGroupDefinitions.push(region);
     }
   }
 })();

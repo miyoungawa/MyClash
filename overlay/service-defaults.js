@@ -36,7 +36,7 @@
     const groups = output && output['proxy-groups'];
     if (Array.isArray(groups)) {
       const google = groups.find((group) => group.name === 'Google');
-      const taiwan = allRegionDefinitions.find((region) => region.name.includes('台湾'));
+      const taiwan = allNodeGroupDefinitions.find((region) => region.name.includes('台湾'));
       if (google && taiwan && google.proxies.includes(taiwan.name)) {
         google['default-selected'] = taiwan.name;
       }

@@ -17,7 +17,7 @@
  *   - nameserver-policy['rule-set:private'] = system：局域网/私有域名只能交给本机解析器。
  *   - nameserver-policy['rule-set:douyin']：上游为抖音 CDN 调度特意配置的 system + 字节 DNS。
  *
- * 实现说明：defaultDNS / proxyServerDNS 是上层脚本里的 const 数组，
+ * 实现说明：defaultDns / proxyServerDns 是上层脚本里的 const 数组，
  * 生成的 dns 块直接引用这两个数组对象，所以这里改数组内容即可生效。
  */
 (() => {
@@ -26,13 +26,13 @@
   //    好处是抗故障——114 不可用时自动采用阿里的结果，不会因此断网。
   //    说明：备用只在主解析器完全无响应（超时 / SERVFAIL）时才会被采用；
   //    若主解析器返回了内容（哪怕是一条失效 IP），内核不会改用备用，IP 质量靠 tcp-concurrent 兜底。
-  //    改写 chinaDNS 会让 nameserver-policy:cn 与 direct-nameserver 一并生效（它们引用同一数组）。
+  //    改写 chinaDns 会让 nameserver-policy:cn 与 direct-nameserver 一并生效（它们引用同一数组）。
   const domesticDns = ['114.114.114.114#DIRECT', '223.5.5.5#DIRECT'];
 
   //    引导层（解析 DoH 服务器域名）与节点域名解析：与国内直连分开维护，当前同值。
   const bootstrapDns = ['114.114.114.114#DIRECT', '223.5.5.5#DIRECT'];
 
-  chinaDNS.splice(0, chinaDNS.length, ...domesticDns);
-  defaultDNS.splice(0, defaultDNS.length, ...bootstrapDns);
-  proxyServerDNS.splice(0, proxyServerDNS.length, ...bootstrapDns);
+  chinaDns.splice(0, chinaDns.length, ...domesticDns);
+  defaultDns.splice(0, defaultDns.length, ...bootstrapDns);
+  proxyServerDns.splice(0, proxyServerDns.length, ...bootstrapDns);
 })();
