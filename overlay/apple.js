@@ -32,13 +32,13 @@
     defaultSelected: '直连',
     providers: {
       apple: {
-        ...ruleProviderCommonDomain,
+        ...domainRuleProviderBase,
         url: 'https://cdn.jsdmirror.com/gh/appshubcc/bett-rules@meta/geo/geosite/apple.mrs',
         path: './ruleset/apple.mrs',
         'path-in-bundle': 'geo/geosite/apple.mrs',
       },
       apple_ip: {
-        ...ruleProviderCommonIpcidr,
+        ...ipCidrRuleProviderBase,
         url: 'https://cdn.jsdmirror.com/gh/appshubcc/bett-rules@meta/geo/geoip/apple.mrs',
         path: './ruleset/apple_ip.mrs',
         'path-in-bundle': 'geo/geoip/apple.mrs',

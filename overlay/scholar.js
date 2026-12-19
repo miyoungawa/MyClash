@@ -35,13 +35,13 @@
     priority: true,
     providers: {
       google_scholar: {
-        ...ruleProviderCommonDomain,
+        ...domainRuleProviderBase,
         url: `${ruleSetBaseUrl}geosite/google-scholar.mrs`,
         path: './ruleset/google_scholar.mrs',
         'path-in-bundle': 'geo/geosite/google-scholar.mrs',
       },
       scholar: {
-        ...ruleProviderCommonDomain,
+        ...domainRuleProviderBase,
         url: `${ruleSetBaseUrl}geosite/category-scholar-!cn.mrs`,
         path: './ruleset/scholar.mrs',
         'path-in-bundle': 'geo/geosite/category-scholar-!cn.mrs',

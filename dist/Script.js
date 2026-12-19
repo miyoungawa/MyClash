@@ -73,7 +73,7 @@ const prefixRules = [
 // 此处添加自定义节点，填入下方[]内（可选，留空则不生成“自建节点”策略组）
 // 自定义节点不参与节点过滤与 hosts 改写；与订阅节点（标准化后）重名时自动添加“自建-”前缀
 // 示例：
-// const customizeProxies = [
+// const customProxyConfigs = [
 //   {
 //     name: '自建-日本-01',
 //     type: 'vmess',
@@ -91,7 +91,7 @@ const prefixRules = [
 //     },
 //   },
 // ];
-const customizeProxies = [];
+const customProxyConfigs = [];
 
 // 链式代理启用时，自定义节点的 dialer-proxy 引用目标
 const dialerProxyName = '链式中转';
@@ -101,7 +101,7 @@ const excludeFilter =
   /群|返利|循环|官网|客服|网站|网址|获取|订阅|流量|到期|机场|下次|版本|官址|备用|过期|已用|联系|邮箱|工单|贩卖|通知|倒卖|防止|地址|频道|电报|无法|说明|提示|访问|支持|教程|关注|更新|作者|加入|超时|收藏|优惠|福利|邀请|好友|失联|选择|剩余|公益|发布|DIZTNA|通路|登录|禁止|定时|渠道|牢记|永久|余额|阁下|本站|刷新|导航|建议|重置|以下|过滤|⚠️|@|t\.me\/\+|\bexpire\b|\bhttps?:\/\/|\.com|\btraffic\b/iu;
 
 // 屏蔽代理QUIC流量
-const blockForeignQuic = [
+const blockForeignQuicRules = [
   'AND,((NETWORK,UDP),(DST-PORT,443),(NOT,((OR,((RULE-SET,cn),(RULE-SET,cn_ip,no-resolve)))))),REJECT',
 ];
 
@@ -208,13 +208,13 @@ const homeRegionDefinitions = [
 const allRegionDefinitions = [...regionDefinitions, ...rateRegionDefinitions, ...homeRegionDefinitions];
 
 // Rule Providers 通用配置
-const ruleProviderCommonDomain = {
+const domainRuleProviderBase = {
   type: 'http',
   format: 'mrs',
   interval: 86400,
   behavior: 'domain',
 };
-const ruleProviderCommonIpcidr = {
+const ipCidrRuleProviderBase = {
   type: 'http',
   format: 'mrs',
   interval: 86400,
@@ -226,61 +226,61 @@ const baseRuleProviders = {
   // --- 直连规则集 ---
 
   private: {
-    ...ruleProviderCommonDomain,
+    ...domainRuleProviderBase,
     url: `${ruleSetBaseUrl}geosite/private.mrs`,
     path: './ruleset/private.mrs',
     'path-in-bundle': 'geo/geosite/private.mrs',
   },
   private_ip: {
-    ...ruleProviderCommonIpcidr,
+    ...ipCidrRuleProviderBase,
     url: `${ruleSetBaseUrl}geoip/private.mrs`,
     path: './ruleset/private_ip.mrs',
     'path-in-bundle': 'geo/geoip/private.mrs',
   },
   games_cn: {
-    ...ruleProviderCommonDomain,
+    ...domainRuleProviderBase,
     url: `${ruleSetBaseUrl}geosite/category-games@cn.mrs`,
     path: './ruleset/category-games@cn.mrs',
     'path-in-bundle': 'geo/geosite/category-games@cn.mrs',
   },
   games_download_cn: {
-    ...ruleProviderCommonDomain,
+    ...domainRuleProviderBase,
     url: `${ruleSetBaseUrl}geosite/category-game-platforms-download@cn.mrs`,
     path: './ruleset/category-game-platforms-download@cn.mrs',
     'path-in-bundle': 'geo/geosite/category-game-platforms-download@cn.mrs',
   },
   synology: {
-    ...ruleProviderCommonDomain,
+    ...domainRuleProviderBase,
     url: `${ruleSetBaseUrl}geosite/synology.mrs`,
     path: './ruleset/synology.mrs',
     'path-in-bundle': 'geo/geosite/synology.mrs',
   },
   nvidia_cn: {
-    ...ruleProviderCommonDomain,
+    ...domainRuleProviderBase,
     url: `${ruleSetBaseUrl}geosite/nvidia@cn.mrs`,
     path: './ruleset/nvidia@cn.mrs',
     'path-in-bundle': 'geo/geosite/nvidia@cn.mrs',
   },
   apple_cn: {
-    ...ruleProviderCommonDomain,
+    ...domainRuleProviderBase,
     url: `${ruleSetBaseUrl}geosite/apple@cn.mrs`,
     path: './ruleset/apple@cn.mrs',
     'path-in-bundle': 'geo/geosite/apple@cn.mrs',
   },
   microsoft_cn: {
-    ...ruleProviderCommonDomain,
+    ...domainRuleProviderBase,
     url: `${ruleSetBaseUrl}geosite/microsoft@cn.mrs`,
     path: './ruleset/microsoft@cn.mrs',
     'path-in-bundle': 'geo/geosite/microsoft@cn.mrs',
   },
   'geolocation-cn': {
-    ...ruleProviderCommonDomain,
+    ...domainRuleProviderBase,
     url: `${ruleSetBaseUrl}geosite/geolocation-cn.mrs`,
     path: './ruleset/geolocation-cn.mrs',
     'path-in-bundle': 'geo/geosite/geolocation-cn.mrs',
   },
   cn_ip: {
-    ...ruleProviderCommonIpcidr,
+    ...ipCidrRuleProviderBase,
     url: `${ruleSetBaseUrl}geoip/cn.mrs`,
     path: './ruleset/cn_ip.mrs',
     'path-in-bundle': 'geo/geoip/cn.mrs',
@@ -289,7 +289,7 @@ const baseRuleProviders = {
   // --- 代理规则集 ---
 
   'geolocation-!cn': {
-    ...ruleProviderCommonDomain,
+    ...domainRuleProviderBase,
     url: `${ruleSetBaseUrl}geosite/geolocation-!cn.mrs`,
     path: './ruleset/geolocation-!cn.mrs',
     'path-in-bundle': 'geo/geosite/geolocation-!cn.mrs',
@@ -298,19 +298,19 @@ const baseRuleProviders = {
   // --- 其他规则集 ---
 
   fakeip_filter: {
-    ...ruleProviderCommonDomain,
+    ...domainRuleProviderBase,
     url: `${ruleSetBaseUrl}geosite/fakeip-filter.mrs`,
     path: './ruleset/fakeip-filter.mrs',
     'path-in-bundle': 'geo/geosite/fakeip-filter.mrs',
   },
   cn: {
-    ...ruleProviderCommonDomain,
+    ...domainRuleProviderBase,
     url: `${ruleSetBaseUrl}geosite/cn.mrs`,
     path: './ruleset/cn.mrs',
     'path-in-bundle': 'geo/geosite/cn.mrs',
   },
   douyin: {
-    ...ruleProviderCommonDomain,
+    ...domainRuleProviderBase,
     url: `${ruleSetBaseUrl}geosite/douyin.mrs`,
     path: './ruleset/douyin.mrs',
     'path-in-bundle': 'geo/geosite/douyin.mrs',
@@ -374,13 +374,13 @@ const serviceConfigs = [
     baseOption: selectBaseOption,
     providers: {
       google: {
-        ...ruleProviderCommonDomain,
+        ...domainRuleProviderBase,
         url: `${ruleSetBaseUrl}geosite/google.mrs`,
         path: './ruleset/google.mrs',
         'path-in-bundle': 'geo/geosite/google.mrs',
       },
       google_ip: {
-        ...ruleProviderCommonIpcidr,
+        ...ipCidrRuleProviderBase,
         url: `${ruleSetBaseUrl}geoip/google.mrs`,
         path: './ruleset/google_ip.mrs',
         'path-in-bundle': 'geo/geoip/google.mrs',
@@ -396,7 +396,7 @@ const serviceConfigs = [
     defaultSelected: '美国',
     providers: {
       ai: {
-        ...ruleProviderCommonDomain,
+        ...domainRuleProviderBase,
         url: `${ruleSetBaseUrl}geosite/category-ai-!cn.mrs`,
         path: './ruleset/ai.mrs',
         'path-in-bundle': 'geo/geosite/category-ai-!cn.mrs',
@@ -415,13 +415,13 @@ const serviceConfigs = [
     baseOption: selectBaseOption,
     providers: {
       telegram: {
-        ...ruleProviderCommonDomain,
+        ...domainRuleProviderBase,
         url: `${ruleSetBaseUrl}geosite/telegram.mrs`,
         path: './ruleset/telegram.mrs',
         'path-in-bundle': 'geo/geosite/telegram.mrs',
       },
       telegram_ip: {
-        ...ruleProviderCommonIpcidr,
+        ...ipCidrRuleProviderBase,
         url: `${ruleSetBaseUrl}geoip/telegram.mrs`,
         path: './ruleset/telegram_ip.mrs',
         'path-in-bundle': 'geo/geoip/telegram.mrs',
@@ -437,13 +437,13 @@ const serviceConfigs = [
     direct: true,
     providers: {
       steam: {
-        ...ruleProviderCommonDomain,
+        ...domainRuleProviderBase,
         url: `${ruleSetBaseUrl}geosite/steam.mrs`,
         path: './ruleset/steam.mrs',
         'path-in-bundle': 'geo/geosite/steam.mrs',
       },
       steam_ip: {
-        ...ruleProviderCommonIpcidr,
+        ...ipCidrRuleProviderBase,
         url: `${ruleSetBaseUrl}geoip/steam.mrs`,
         path: './ruleset/steam_ip.mrs',
         'path-in-bundle': 'geo/geoip/steam.mrs',
@@ -460,7 +460,7 @@ const serviceConfigs = [
     priority: true,
     providers: {
       'category-ads': {
-        ...ruleProviderCommonDomain,
+        ...domainRuleProviderBase,
         url: `${ruleSetBaseUrl}geosite/category-ads.mrs`,
         path: './ruleset/category-ads.mrs',
         'path-in-bundle': 'geo/geosite/category-ads.mrs',
@@ -501,7 +501,7 @@ function toMatchableName(name) {
  * 节点匹配缓存，避免重复执行正则
  */
 const regionMatchCache = new Map();
-function getMatchedRegions(proxyName) {
+function getMatchedNodeGroups(proxyName) {
   if (regionMatchCache.has(proxyName)) {
     return regionMatchCache.get(proxyName);
   }
@@ -524,7 +524,7 @@ function normalizeProxyName(proxy) {
 
   const nameWithoutFlag = (flag ? originalName.replace(flag, '') : originalName).replace(/\s+/g, ' ').trim();
 
-  const matchedRegions = getMatchedRegions(originalName);
+  const matchedRegions = getMatchedNodeGroups(originalName);
 
   const regionFlag = flag || matchedRegions.find((region) => region.flag)?.flag;
 
@@ -580,13 +580,6 @@ function filterAndNormalizeProxies(config) {
   const filterHighRateProxiesEnabled = ruleOptionsEnable.过滤高倍率节点;
   const filterNonRegionProxiesEnabled = ruleOptionsEnable.过滤非地区节点;
 
-  const lowRateRegex = filterLowRateProxiesEnabled
-    ? rateRegionDefinitions.find((r) => r.name === lowRateRegionName)?.regex
-    : null;
-  const highRateRegex = filterHighRateProxiesEnabled
-    ? rateRegionDefinitions.find((r) => r.name === highRateRegionName)?.regex
-    : null;
-
   const originalProxies = config.proxies || [];
 
   const filteredRawProxies = originalProxies.filter((proxy) => {
@@ -594,12 +587,16 @@ function filterAndNormalizeProxies(config) {
     if (type === 'direct' || type === 'reject' || type === 'rematch') return false;
 
     const matchableName = toMatchableName(proxy.name);
+    const matchedRegions = getMatchedNodeGroups(proxy.name);
+    const isRateFiltered =
+      (filterLowRateProxiesEnabled && matchedRegions.some((region) => region.name === lowRateRegionName)) ||
+      (filterHighRateProxiesEnabled && matchedRegions.some((region) => region.name === highRateRegionName));
 
-    if (lowRateRegex?.test(matchableName) || highRateRegex?.test(matchableName)) return false;
+    if (isRateFiltered) return false;
 
     if (!filterNonRegionProxiesEnabled) return true;
 
-    const isRegionProxy = getMatchedRegions(proxy.name).some((region) => regionDefinitions.includes(region));
+    const isRegionProxy = matchedRegions.some((region) => regionDefinitions.includes(region));
 
     return isRegionProxy || !excludeFilter.test(matchableName);
   });
@@ -677,19 +674,26 @@ function createRegionGroup(name, icon, proxies) {
 /**
  * 将节点按地区/倍率归类，构建地区策略组、倍率策略组与“其他节点”组
  */
-function buildRegionGroups(filteredProxies, customProxies) {
+function buildNodeGroups(filteredProxies, customProxies) {
   const generateRateGroupEnabled = ruleOptionsEnable.生成高低倍率组;
   const generateHomeGroupEnabled = ruleOptionsEnable.生成家宽节点组;
 
-  const isRegionGroupEnabled = (region) => ruleOptionsEnable[region.name] !== false;
+  // 开关统一按真值语义：缺省/未定义视为关闭，与分流组开关保持一致
+  const isRegionEnabled = (region) => Boolean(ruleOptionsEnable[region.name]);
+  const isGroupEnabled = (region) =>
+    regionDefinitions.includes(region)
+      ? isRegionEnabled(region)
+      : rateRegionDefinitions.includes(region)
+        ? generateRateGroupEnabled
+        : generateHomeGroupEnabled;
 
   const regionGroups = Object.fromEntries(allRegionDefinitions.map(({ name }) => [name, []]));
   const otherProxies = [];
 
   for (const proxy of [...filteredProxies, ...customProxies]) {
-    const matchedRegions = getMatchedRegions(proxy.name);
+    const matchedRegions = getMatchedNodeGroups(proxy.name);
     const isRegionProxy = matchedRegions.some(
-      (region) => regionDefinitions.includes(region) && isRegionGroupEnabled(region),
+      (region) => regionDefinitions.includes(region) && isRegionEnabled(region),
     );
 
     for (const region of matchedRegions) {
@@ -701,21 +705,15 @@ function buildRegionGroups(filteredProxies, customProxies) {
     }
   }
 
-  const generatedRegionGroups = allRegionDefinitions
-    .filter(
-      (r) =>
-        regionGroups[r.name].length > 0 &&
-        isRegionGroupEnabled(r) &&
-        (generateRateGroupEnabled || !rateRegionDefinitions.includes(r)) &&
-        (generateHomeGroupEnabled || !homeRegionDefinitions.includes(r)),
-    )
+  const generatedNodeGroups = allRegionDefinitions
+    .filter((r) => regionGroups[r.name].length > 0 && isGroupEnabled(r))
     .flatMap((r) => createRegionGroup(r.name, r.icon, regionGroups[r.name]));
 
   if (otherProxies.length > 0) {
-    generatedRegionGroups.push(...createRegionGroup('其他节点', `${iconBaseUrl}WorldMap.svg`, otherProxies));
+    generatedNodeGroups.push(...createRegionGroup('其他节点', `${iconBaseUrl}WorldMap.svg`, otherProxies));
   }
 
-  return generatedRegionGroups;
+  return generatedNodeGroups;
 }
 
 // ---构建自定义节点组---
@@ -725,7 +723,7 @@ function buildRegionGroups(filteredProxies, customProxies) {
  * 并构建“自建节点”策略组。
  * 自定义节点不参与订阅节点过滤，也不参与 hosts 改写及 DNS 域名处理。
  */
-function buildCustomizeGroups(filteredProxies, customizeList = customizeProxies) {
+function buildCustomGroup(filteredProxies, customizeList = customProxyConfigs) {
   const chainEnabled = ruleOptionsEnable.链式代理;
 
   if (!customizeList.length) {
@@ -775,7 +773,7 @@ function buildCustomizeGroups(filteredProxies, customizeList = customizeProxies)
 /**
  * 构建基础/分流策略组/部分节点组、GLOBAL 组与规则集，并汇总分流规则
  */
-function buildFunctionalGroups(filteredProxies, generatedRegionGroups, customizeInfo) {
+function buildFunctionalGroups(filteredProxies, generatedNodeGroups, customizeInfo) {
   const minimalModeEnabled = ruleOptionsEnable.极简国内外分流模式;
   const addAllNodesToServiceGroupsEnabled = ruleOptionsEnable.分流组添加所有节点;
   const chainEnabled = ruleOptionsEnable.链式代理;
@@ -791,7 +789,7 @@ function buildFunctionalGroups(filteredProxies, generatedRegionGroups, customize
   const { customProxyNames = [], customGroup = null } = customizeInfo || {};
   const filteredProxyNames = filteredProxies.map((p) => p.name);
   const allProxiesNames = [...filteredProxyNames, ...customProxyNames];
-  const groupNamesOfSelect = generatedRegionGroups.filter((g) => g.type === 'select').map((g) => g.name);
+  const groupNamesOfSelect = generatedNodeGroups.filter((g) => g.type === 'select').map((g) => g.name);
   const baseGroupNames = baseGroups.filter((g) => ruleOptionsEnable[g.name]).map((g) => g.name);
   const customGroupNames = customGroup ? [customGroup.name] : [];
 
@@ -807,8 +805,6 @@ function buildFunctionalGroups(filteredProxies, generatedRegionGroups, customize
 
   if (minimalModeEnabled) {
     const autoSelectGroupEnabled = ruleOptionsEnable.自动选择;
-
-    const finalRuleProviders = { ...baseRuleProviders };
 
     const defaultGroup = {
       ...selectBaseOption,
@@ -918,7 +914,7 @@ function buildFunctionalGroups(filteredProxies, generatedRegionGroups, customize
       ...customGroupNames,
       ...(chainGroup ? [chainGroup.name] : []),
       directGroup.name,
-      ...generatedRegionGroups.map((g) => g.name),
+      ...generatedNodeGroups.map((g) => g.name),
     ],
     icon: `${iconBaseUrl}Global.svg`,
   };
@@ -937,296 +933,344 @@ function buildFunctionalGroups(filteredProxies, generatedRegionGroups, customize
 
 // ---dns和hosts相关处理---
 
-// 常见的公共 DNS，用于过滤订阅中的公共 DNS
-const commonDnsList = [
+// 常见的公共 DNS，用于过滤订阅中的公共 DNS：按 IP 与域名关键字分开维护，避免运行时逐条判断
+// 公共 DNS 的 IP 列表（IPv4 / IPv6）；IPv6 经 canonicalIp 归一化后精确匹配
+const commonDnsIps = new Set(
+  [
+    // ==================== 国内 ====================
+
+    // 阿里 AliDNS（阿里云）
+    '223.5.5.5',
+    '223.6.6.6',
+    '2400:3200::1',
+    '2400:3200:baba::1',
+
+    // 腾讯 DNSPod（腾讯云）
+    '119.29.29.29',
+    '119.28.28.28',
+    '182.254.116.116',
+    '182.254.118.118',
+    '1.12.12.12',
+    '120.53.53.53',
+    '2402:4e00::',
+    '2402:4e00:1::',
+
+    // 114DNS（南京信风）
+    '114.114.114.114',
+    '114.114.115.115',
+    '114.114.114.119',
+    '114.114.115.119',
+    '114.114.114.110',
+    '114.114.115.110',
+
+    // 百度 BaiduDNS
+    '180.76.76.76',
+    '2400:da00::6666',
+
+    // CNNIC SDNS（中国互联网络信息中心）
+    '1.2.4.8',
+    '210.2.4.8',
+    '2001:dc7:1000::1',
+
+    // 360 安全 DNS
+    '101.226.4.6',
+    '218.30.118.6',
+    '123.125.81.6',
+    '140.207.198.6',
+    '2400:8800:1::6',
+    '2400:8800:2::6',
+
+    // 火山引擎（字节跳动）
+    '180.184.1.1',
+    '180.184.2.2',
+
+    // OneDNS（微步在线，拦截版/纯净版/家庭版）
+    '117.50.11.11',
+    '117.50.22.22',
+    '52.80.66.66',
+    '117.50.10.10',
+    '52.80.52.52',
+    '117.50.60.30',
+    '52.80.60.30',
+    '2400:7fc0:849e:200::4',
+    '2404:c2c0:85d8:901::4',
+    '2400:7fc0:849e:200::8',
+    '2404:c2c0:85d8:901::8',
+
+    // 清华大学 TUNA
+    '101.6.6.6',
+    '2001:da8::666',
+
+    // 下一代互联网国家工程中心（IPv6 公共 DNS）
+    '240c::6666',
+    '240c::6644',
+
+    // 中国科学技术大学（教育网防污染）
+    '202.141.162.123',
+    '202.141.178.13',
+
+    // Quad101（TWNIC，中国台湾）
+    '101.101.101.101',
+    '101.102.103.104',
+    '2001:de4::101',
+    '2001:de4::102',
+
+    // ==================== 国外 ====================
+
+    // Cloudflare
+    '1.1.1.1',
+    '1.0.0.1',
+    '1.1.1.2',
+    '1.0.0.2',
+    '1.1.1.3',
+    '1.0.0.3',
+    '2606:4700:4700::1111',
+    '2606:4700:4700::1001',
+    '2606:4700:4700::1112',
+    '2606:4700:4700::1002',
+    '2606:4700:4700::1113',
+    '2606:4700:4700::1003',
+
+    // Google Public DNS
+    '8.8.8.8',
+    '8.8.4.4',
+    '2001:4860:4860::8888',
+    '2001:4860:4860::8844',
+    '2001:4860:4860::6464',
+    '2001:4860:4860::64',
+
+    // Quad9（推荐 Secure / Secured / Unsecured / ECS）
+    '9.9.9.9',
+    '9.9.9.10',
+    '9.9.9.11',
+    '149.112.112.9',
+    '149.112.112.10',
+    '149.112.112.11',
+    '149.112.112.112',
+    '2620:fe::fe',
+    '2620:fe::9',
+    '2620:fe::10',
+    '2620:fe::11',
+
+    // Cisco OpenDNS（含 FamilyShield/DoH）
+    '208.67.222.222',
+    '208.67.220.220',
+    '208.67.222.123',
+    '208.67.220.123',
+    '146.112.41.2',
+    '146.112.41.3',
+    '146.112.41.4',
+    '146.112.41.5',
+    '2620:119:35::35',
+    '2620:119:53::53',
+    '2620:119:35::123',
+    '2620:119:53::123',
+    '2620:119:fc::2',
+    '2620:119:fc::3',
+    '2620:119:fc::4',
+    '2620:119:fc::5',
+    '2620:0:ccc::2',
+    '2620:0:ccd::2',
+
+    // AdGuard DNS（含家庭版/无过滤版）
+    '94.140.14.14',
+    '94.140.15.15',
+    '94.140.14.15',
+    '94.140.15.16',
+    '94.140.14.140',
+    '94.140.14.141',
+    '2a10:50c0::ad1:ff',
+    '2a10:50c0::ad2:ff',
+    '2a10:50c0::bad1:ff',
+    '2a10:50c0::bad2:ff',
+    '2a10:50c0::1:ff',
+    '2a10:50c0::2:ff',
+
+    // Control D（免费解析 0-5 档 + DoH/DoT 引导端点）
+    '76.76.2.0',
+    '76.76.2.1',
+    '76.76.2.2',
+    '76.76.2.3',
+    '76.76.2.4',
+    '76.76.2.5',
+    '76.76.2.11',
+    '76.76.10.0',
+    '76.76.10.1',
+    '76.76.10.2',
+    '76.76.10.3',
+    '76.76.10.4',
+    '76.76.10.5',
+    '76.76.10.11',
+    '76.76.19.19',
+    '76.223.122.150',
+    '2606:1a40::',
+    '2606:1a40::1',
+    '2606:1a40::2',
+    '2606:1a40::3',
+    '2606:1a40::4',
+    '2606:1a40::5',
+    '2606:1a40::11',
+    '2606:1a40:1::',
+    '2606:1a40:1::1',
+    '2606:1a40:1::2',
+    '2606:1a40:1::3',
+    '2606:1a40:1::4',
+    '2606:1a40:1::5',
+    '2606:1a40:1::11',
+
+    // CleanBrowsing（安全/家庭/成人版 IPv6）
+    '185.228.168.9',
+    '185.228.169.9',
+    '185.228.168.10',
+    '185.228.169.11',
+    '185.228.168.168',
+    '185.228.169.168',
+    '2a0d:2a00:1::',
+    '2a0d:2a00:1::1',
+    '2a0d:2a00:1::2',
+    '2a0d:2a00:2::',
+    '2a0d:2a00:2::1',
+    '2a0d:2a00:2::2',
+
+    // Yandex DNS（Basic/Safe/Family）
+    '77.88.8.8',
+    '77.88.8.1',
+    '77.88.8.88',
+    '77.88.8.2',
+    '77.88.8.7',
+    '77.88.8.3',
+    '2a02:6b8::feed:0ff',
+    '2a02:6b8:0:1::feed:0ff',
+    '2a02:6b8::feed:bad',
+    '2a02:6b8:0:1::feed:bad',
+    '2a02:6b8::feed:a11',
+    '2a02:6b8:0:1::feed:a11',
+
+    // Neustar UltraDNS
+    '156.154.70.1',
+    '156.154.71.1',
+    '156.154.70.2',
+    '156.154.71.2',
+    '2610:a1:1018::1',
+    '2610:a1:1019::1',
+
+    // Mullvad DNS（无过滤/广告/base/extended/family/all，公共服务已于 2026-11 关停，保留历史条目）
+    '194.242.2.2',
+    '194.242.2.3',
+    '194.242.2.4',
+    '194.242.2.5',
+    '194.242.2.6',
+    '194.242.2.9',
+    '2a07:e340::2',
+    '2a07:e340::3',
+    '2a07:e340::4',
+    '2a07:e340::5',
+    '2a07:e340::6',
+    '2a07:e340::9',
+
+    // Hurricane Electric
+    '74.82.42.42',
+    '2001:470:20::2',
+
+    // DNS.SB
+    '185.222.222.222',
+    '45.11.45.11',
+    '2a09::',
+    '2a11::',
+
+    // Level3 / Lumen
+    '4.2.2.1',
+    '4.2.2.2',
+    '4.2.2.3',
+    '4.2.2.4',
+    '4.2.2.5',
+    '4.2.2.6',
+
+    // Comodo Secure DNS
+    '8.26.56.26',
+    '8.20.247.20',
+
+    // Neustar UltraDNS（原 Verisign Public DNS，2020-12 转让至 Neustar）
+    '64.6.64.6',
+    '64.6.65.6',
+
+    // Oracle OCI Recursive DNS（原 Dyn）
+    '216.146.35.35',
+    '216.146.36.36',
+  ].map(canonicalIp),
+);
+
+// 公共 DNS 的域名关键字列表；host 包含任一关键字即视为公共 DNS（大小写不敏感）
+const commonDnsKeywords = [
   // ==================== 国内 ====================
 
   // 阿里 AliDNS（阿里云）
-  '223.5.5.5',
-  '223.6.6.6',
-  '2400:3200::1',
-  '2400:3200:baba::1',
   'alidns',
 
   // 腾讯 DNSPod（腾讯云）
-  '119.29.29.29',
-  '119.28.28.28',
-  '182.254.116.116',
-  '182.254.118.118',
-  '1.12.12.12',
-  '120.53.53.53',
-  '2402:4e00::',
-  '2402:4e00:1::',
   'doh.pub',
   'dot.pub',
   'dns.pub',
   'dnspod',
 
-  // 114DNS（南京信风）
-  '114.114.114.114',
-  '114.114.115.115',
-  '114.114.114.119',
-  '114.114.115.119',
-  '114.114.114.110',
-  '114.114.115.110',
-
   // 百度 BaiduDNS
-  '180.76.76.76',
-  '2400:da00::6666',
   'dns.baidu',
 
   // CNNIC SDNS（中国互联网络信息中心）
-  '1.2.4.8',
-  '210.2.4.8',
-  '2001:dc7:1000::1',
   'cnnic',
 
   // 360 安全 DNS
-  '101.226.4.6',
-  '218.30.118.6',
-  '123.125.81.6',
-  '140.207.198.6',
-  '2400:8800:1::6',
-  '2400:8800:2::6',
   'doh.360',
   'dot.360',
   'dns.360',
 
-  // 火山引擎（字节跳动）
-  '180.184.1.1',
-  '180.184.2.2',
-
   // OneDNS（微步在线，拦截版/纯净版/家庭版）
-  '117.50.11.11',
-  '117.50.22.22',
-  '52.80.66.66',
-  '117.50.10.10',
-  '52.80.52.52',
-  '117.50.60.30',
-  '52.80.60.30',
-  '2400:7fc0:849e:200::4',
-  '2404:c2c0:85d8:901::4',
-  '2400:7fc0:849e:200::8',
-  '2404:c2c0:85d8:901::8',
   'onedns.net',
 
-  // 清华大学 TUNA
-  '101.6.6.6',
-  '2001:da8::666',
-
-  // 下一代互联网国家工程中心（IPv6 公共 DNS）
-  '240c::6666',
-  '240c::6644',
-
-  // 中国科学技术大学（教育网防污染）
-  '202.141.162.123',
-  '202.141.178.13',
-
   // Quad101（TWNIC，中国台湾）
-  '101.101.101.101',
-  '101.102.103.104',
-  '2001:de4::101',
-  '2001:de4::102',
   'quad101',
   'twnic',
 
   // ==================== 国外 ====================
 
   // Cloudflare
-  '1.1.1.1',
-  '1.0.0.1',
-  '1.1.1.2',
-  '1.0.0.2',
-  '1.1.1.3',
-  '1.0.0.3',
-  '2606:4700:4700::1111',
-  '2606:4700:4700::1001',
-  '2606:4700:4700::1112',
-  '2606:4700:4700::1002',
-  '2606:4700:4700::1113',
-  '2606:4700:4700::1003',
   'dns.cloudflare',
   'cloudflare-dns',
   'one.one.one.one',
 
   // Google Public DNS
-  '8.8.8.8',
-  '8.8.4.4',
-  '2001:4860:4860::8888',
-  '2001:4860:4860::8844',
-  '2001:4860:4860::6464',
-  '2001:4860:4860::64',
   'dns.google',
 
   // Quad9（推荐 Secure / Secured / Unsecured / ECS）
-  '9.9.9.9',
-  '9.9.9.10',
-  '9.9.9.11',
-  '149.112.112.9',
-  '149.112.112.10',
-  '149.112.112.11',
-  '149.112.112.112',
-  '2620:fe::fe',
-  '2620:fe::9',
-  '2620:fe::10',
-  '2620:fe::11',
   'quad9',
 
   // Cisco OpenDNS（含 FamilyShield/DoH）
-  '208.67.222.222',
-  '208.67.220.220',
-  '208.67.222.123',
-  '208.67.220.123',
-  '146.112.41.2',
-  '146.112.41.3',
-  '146.112.41.4',
-  '146.112.41.5',
-  '2620:119:35::35',
-  '2620:119:53::53',
-  '2620:119:35::123',
-  '2620:119:53::123',
-  '2620:119:fc::2',
-  '2620:119:fc::3',
-  '2620:119:fc::4',
-  '2620:119:fc::5',
-  '2620:0:ccc::2',
-  '2620:0:ccd::2',
   'opendns',
 
   // AdGuard DNS（含家庭版/无过滤版）
-  '94.140.14.14',
-  '94.140.15.15',
-  '94.140.14.15',
-  '94.140.15.16',
-  '94.140.14.140',
-  '94.140.14.141',
-  '2a10:50c0::ad1:ff',
-  '2a10:50c0::ad2:ff',
-  '2a10:50c0::bad1:ff',
-  '2a10:50c0::bad2:ff',
-  '2a10:50c0::1:ff',
-  '2a10:50c0::2:ff',
   'adguard',
 
   // Control D（免费解析 0-5 档 + DoH/DoT 引导端点）
-  '76.76.2.0',
-  '76.76.2.1',
-  '76.76.2.2',
-  '76.76.2.3',
-  '76.76.2.4',
-  '76.76.2.5',
-  '76.76.2.11',
-  '76.76.10.0',
-  '76.76.10.1',
-  '76.76.10.2',
-  '76.76.10.3',
-  '76.76.10.4',
-  '76.76.10.5',
-  '76.76.10.11',
-  '76.76.19.19',
-  '76.223.122.150',
-  '2606:1a40::',
-  '2606:1a40::1',
-  '2606:1a40::2',
-  '2606:1a40::3',
-  '2606:1a40::4',
-  '2606:1a40::5',
-  '2606:1a40::11',
-  '2606:1a40:1::',
-  '2606:1a40:1::1',
-  '2606:1a40:1::2',
-  '2606:1a40:1::3',
-  '2606:1a40:1::4',
-  '2606:1a40:1::5',
-  '2606:1a40:1::11',
   'controld',
 
   // CleanBrowsing（安全/家庭/成人版 IPv6）
-  '185.228.168.9',
-  '185.228.169.9',
-  '185.228.168.10',
-  '185.228.169.11',
-  '185.228.168.168',
-  '185.228.169.168',
-  '2a0d:2a00:1::',
-  '2a0d:2a00:1::1',
-  '2a0d:2a00:1::2',
-  '2a0d:2a00:2::',
-  '2a0d:2a00:2::1',
-  '2a0d:2a00:2::2',
   'cleanbrowsing',
 
   // Yandex DNS（Basic/Safe/Family）
-  '77.88.8.8',
-  '77.88.8.1',
-  '77.88.8.88',
-  '77.88.8.2',
-  '77.88.8.7',
-  '77.88.8.3',
-  '2a02:6b8::feed:0ff',
-  '2a02:6b8:0:1::feed:0ff',
-  '2a02:6b8::feed:bad',
-  '2a02:6b8:0:1::feed:bad',
-  '2a02:6b8::feed:a11',
-  '2a02:6b8:0:1::feed:a11',
   'yandex',
 
-  // Neustar UltraDNS
-  '156.154.70.1',
-  '156.154.71.1',
-  '156.154.70.2',
-  '156.154.71.2',
-  '2610:a1:1018::1',
-  '2610:a1:1019::1',
-
   // Mullvad DNS（无过滤/广告/base/extended/family/all，公共服务已于 2026-11 关停，保留历史条目）
-  '194.242.2.2',
-  '194.242.2.3',
-  '194.242.2.4',
-  '194.242.2.5',
-  '194.242.2.6',
-  '194.242.2.9',
-  '2a07:e340::2',
-  '2a07:e340::3',
-  '2a07:e340::4',
-  '2a07:e340::5',
-  '2a07:e340::6',
-  '2a07:e340::9',
   'mullvad',
 
   // Hurricane Electric
-  '74.82.42.42',
-  '2001:470:20::2',
   'ordns.he.net',
 
   // DNS.SB
-  '185.222.222.222',
-  '45.11.45.11',
-  '2a09::',
-  '2a11::',
   'dns.sb',
   'doh.sb',
 
-  // Level3 / Lumen
-  '4.2.2.1',
-  '4.2.2.2',
-  '4.2.2.3',
-  '4.2.2.4',
-  '4.2.2.5',
-  '4.2.2.6',
-
   // Comodo Secure DNS
-  '8.26.56.26',
-  '8.20.247.20',
   'comodo',
-
-  // Neustar UltraDNS（原 Verisign Public DNS，2020-12 转让至 Neustar）
-  '64.6.64.6',
-  '64.6.65.6',
-
-  // Oracle OCI Recursive DNS（原 Dyn）
-  '216.146.35.35',
-  '216.146.36.36',
 
   // NextDNS
   'nextdns',
@@ -1444,7 +1488,8 @@ function applyHostsToProxies(proxies, hosts) {
 
 /**
  * 剥离 DNS 地址的 # 策略组后缀；
- * 参数包含 direct 或 直连 时，强制改为 #DIRECT
+ * 参数包含 direct 或 直连 时，强制改为 #DIRECT；
+ * 前缀为空（如仅写了 #DIRECT）时返回空串，避免无效条目被当成私有 DNS 保留
  */
 function stripDnsSuffix(dns) {
   const str = String(dns);
@@ -1452,6 +1497,7 @@ function stripDnsSuffix(dns) {
   if (hashIndex === -1) return str;
 
   const prefix = str.slice(0, hashIndex).trim();
+  if (prefix.length === 0) return '';
 
   const suffix = str
     .slice(hashIndex + 1)
@@ -1464,10 +1510,64 @@ function stripDnsSuffix(dns) {
 }
 
 /**
- * 判断节点 server 是否为 IP 地址（IPv4 / IPv6），用于从节点域名集合中排除 IP 类型的 server
+ * 判断节点 server 是否为 IP 地址（IPv4 / IPv6），用于从节点域名集合中排除 IP 类型的 server。
+ * 严格校验：IPv4 每段 0-255 且不允许前导零；IPv6 支持压缩写法、方括号、zone id 与内嵌 IPv4。
  */
 function isIpAddress(server) {
-  return /^\d{1,3}(\.\d{1,3}){3}$/.test(server) || server.includes(':');
+  if (typeof server !== 'string') return false;
+  const value = server.trim();
+  if (value.length === 0) return false;
+
+  const isIPv4 = (str) => {
+    const octets = str.split('.');
+    return octets.length === 4 && octets.every((octet) => /^(?:0|[1-9]\d{0,2})$/.test(octet) && Number(octet) <= 255);
+  };
+
+  if (isIPv4(value)) return true;
+
+  let candidate = value;
+  if (candidate.startsWith('[') && candidate.endsWith(']')) {
+    candidate = candidate.slice(1, -1);
+  }
+  const zoneIndex = candidate.indexOf('%');
+  if (zoneIndex !== -1) {
+    const zone = candidate.slice(zoneIndex + 1);
+    if (zone.length === 0 || /[\s%]/.test(zone)) return false;
+    candidate = candidate.slice(0, zoneIndex);
+  }
+  if (!candidate.includes(':')) return false;
+
+  const sections = candidate.split('::');
+  if (sections.length > 2) return false;
+
+  const countGroups = (section, allowIPv4Tail) => {
+    if (section.length === 0) return 0;
+
+    const tokens = section.split(':');
+    let groups = 0;
+
+    for (let i = 0; i < tokens.length; i++) {
+      const token = tokens[i];
+      if (i === tokens.length - 1 && allowIPv4Tail && token.includes('.')) {
+        if (!isIPv4(token)) return null;
+        groups += 2;
+      } else if (/^[0-9a-fA-F]{1,4}$/.test(token)) {
+        groups += 1;
+      } else {
+        return null;
+      }
+    }
+
+    return groups;
+  };
+
+  if (sections.length === 2) {
+    const headGroups = countGroups(sections[0], false);
+    const tailGroups = countGroups(sections[1], true);
+    return headGroups !== null && tailGroups !== null && headGroups + tailGroups <= 7;
+  }
+
+  return countGroups(candidate, true) === 8;
 }
 
 /**
@@ -1557,14 +1657,10 @@ function canonicalIp(ip) {
   return `${parts.slice(0, bestStart).join(':')}::${parts.slice(bestStart + bestLength).join(':')}`;
 }
 
-// 公共 DNS 名单拆成「IP 集合 + 域名关键字」：IP 精确比对（IPv6 归一化后），域名只匹配 host 部分
-const commonDnsIps = new Set(commonDnsList.filter((dns) => isIpAddress(dns)).map((dns) => canonicalIp(dns)));
-const commonDnsKeywords = commonDnsList.filter((dns) => !isIpAddress(dns));
-
 /**
- * 统一 DNS 列表写法：数组原样、单值包成数组、空值忽略，并剔除空白项
+ * 统一列表字段写法：数组原样、单值包成数组、空值忽略，并剔除空白项
  */
-function toDnsList(raw) {
+function toNonEmptyList(raw) {
   return (Array.isArray(raw) ? raw : raw === undefined || raw === null ? [] : [raw]).filter(
     (dns) => String(dns ?? '').trim() !== '',
   );
@@ -1645,21 +1741,13 @@ function isLocalListenTarget(target, listen) {
 }
 
 /**
- * 判断单个 DNS 是否指向本地 listen 监听（解析后复用 isLocalListenTarget）
- */
-function isLocalListenDns(dns, listen) {
-  if (dns == null) return false;
-
-  return isLocalListenTarget(parseDnsAddress(dns), listen);
-}
-
-/**
- * 判断 policy 条目的 DNS 是否为「有且仅有一条且指向本地监听」，用于改写判定
+ * 判断 policy 条目的 DNS 配置是否「有且仅有一条且指向本地 listen 监听」，用于 hosts 改写判定
  */
 function isSingleLocalListenDns(dnsValue, listen) {
-  const dnsList = toDnsList(dnsValue);
+  const dnsList = toNonEmptyList(dnsValue);
+  if (dnsList.length !== 1) return false;
 
-  return dnsList.length === 1 && isLocalListenDns(dnsList[0], listen);
+  return isLocalListenTarget(parseDnsAddress(dnsList[0]), listen);
 }
 
 /**
@@ -1674,7 +1762,7 @@ function buildDnsAndHostsConfig(config, filteredProxies) {
   const originalDnsConfig = config.dns || {};
   const listen = parseListenValue(originalDnsConfig['listen']);
 
-  const proxyServerNameservers = toDnsList(originalDnsConfig['proxy-server-nameserver']);
+  const proxyServerNameservers = toNonEmptyList(originalDnsConfig['proxy-server-nameserver']);
 
   const policyEntries = Object.entries({
     ...originalDnsConfig['nameserver-policy'],
@@ -1689,7 +1777,7 @@ function buildDnsAndHostsConfig(config, filteredProxies) {
   );
   const isOriginalProxyDomain = createDomainMatcher(originalProxyDomains);
 
-  const shouldRewriteByPsn = proxyServerNameservers.length === 1 && isLocalListenDns(proxyServerNameservers[0], listen);
+  const shouldRewriteByPsn = isSingleLocalListenDns(proxyServerNameservers, listen);
 
   const shouldRewriteByPolicy = policyEntries.some(
     ([domain, dns]) => isOriginalProxyDomain(domain) && isSingleLocalListenDns(dns, listen),
@@ -1726,7 +1814,7 @@ function buildDnsAndHostsConfig(config, filteredProxies) {
 
   const privateDNS = [
     ...new Set(
-      [...toDnsList(originalDnsConfig['nameserver']), ...proxyServerNameservers]
+      [...toNonEmptyList(originalDnsConfig['nameserver']), ...proxyServerNameservers]
         .map(stripDnsSuffix)
         .filter((dns) => dns.length > 0 && !isCommonDns(dns)),
     ),
@@ -1736,10 +1824,10 @@ function buildDnsAndHostsConfig(config, filteredProxies) {
   for (const [domain, dns] of policyEntries) {
     if (!matchProxyDomain(domain) || dns == null) continue;
 
-    const dnsList = toDnsList(dns)
+    const dnsList = toNonEmptyList(dns)
       .map(stripDnsSuffix)
       .filter((item) => item.length > 0);
-    if (dnsList.length === 0 || dnsList.some((item) => isLocalListenDns(item, listen))) continue;
+    if (dnsList.length === 0 || dnsList.some((item) => isLocalListenTarget(parseDnsAddress(item), listen))) continue;
 
     nodeDomainPolicies[domain] = Array.isArray(dns) ? dnsList : dnsList[0];
   }
@@ -1760,7 +1848,7 @@ function buildDnsAndHostsConfig(config, filteredProxies) {
       ? simplifyDomainPolicy(nodeDomainPolicies)
       : nodeDomainPolicies;
 
-  const originalFakeIpFilter = originalDnsConfig['fake-ip-filter'] || [];
+  const originalFakeIpFilter = toNonEmptyList(originalDnsConfig['fake-ip-filter']);
   const proxyFakeIpFilter = originalFakeIpFilter.filter((pattern) => matchProxyDomain(pattern));
 
   const dns = {
@@ -1816,11 +1904,11 @@ function main(config) {
 
   const filteredProxies = filterAndNormalizeProxies(config);
 
-  const { customProxies, customProxyNames, customGroup } = buildCustomizeGroups(filteredProxies);
+  const { customProxies, customProxyNames, customGroup } = buildCustomGroup(filteredProxies);
 
-  const generatedRegionGroups = ruleOptionsEnable.极简国内外分流模式
+  const generatedNodeGroups = ruleOptionsEnable.极简国内外分流模式
     ? []
-    : buildRegionGroups(filteredProxies, customProxies);
+    : buildNodeGroups(filteredProxies, customProxies);
 
   const {
     globalGroup,
@@ -1831,7 +1919,7 @@ function main(config) {
     finalRuleProviders,
     chainGroup,
     directGroup,
-  } = buildFunctionalGroups(filteredProxies, generatedRegionGroups, { customProxyNames, customGroup });
+  } = buildFunctionalGroups(filteredProxies, generatedNodeGroups, { customProxyNames, customGroup });
 
   const { dns, hosts, proxies: mappedProxies } = buildDnsAndHostsConfig(config, filteredProxies);
 
@@ -1841,7 +1929,7 @@ function main(config) {
   newConfig['rules'] = [
     ...priorityRules,
     ...prefixRules,
-    ...(ruleOptionsEnable.屏蔽代理QUIC流量 ? blockForeignQuic : []),
+    ...(ruleOptionsEnable.屏蔽代理QUIC流量 ? blockForeignQuicRules : []),
     ...functionalRules,
     'RULE-SET,geolocation-!cn,默认代理',
     'RULE-SET,cn_ip,直连',
@@ -1898,7 +1986,7 @@ function main(config) {
     ...(customGroup ? [customGroup] : []),
     ...(chainGroup ? [chainGroup] : []),
     directGroup,
-    ...generatedRegionGroups,
+    ...generatedNodeGroups,
   ];
   newConfig['rule-providers'] = finalRuleProviders;
 
@@ -1917,7 +2005,7 @@ function main(config) {
   ruleOptionsEnable.Discord = true;
 
   const discordProvider = {
-    ...ruleProviderCommonDomain,
+    ...domainRuleProviderBase,
     url: 'https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/discord.mrs',
     path: './ruleset/discord.mrs',
     'path-in-bundle': 'geo/geosite/discord.mrs',
@@ -1997,13 +2085,13 @@ function main(config) {
     defaultSelected: '直连',
     providers: {
       apple: {
-        ...ruleProviderCommonDomain,
+        ...domainRuleProviderBase,
         url: 'https://cdn.jsdmirror.com/gh/appshubcc/bett-rules@meta/geo/geosite/apple.mrs',
         path: './ruleset/apple.mrs',
         'path-in-bundle': 'geo/geosite/apple.mrs',
       },
       apple_ip: {
-        ...ruleProviderCommonIpcidr,
+        ...ipCidrRuleProviderBase,
         url: 'https://cdn.jsdmirror.com/gh/appshubcc/bett-rules@meta/geo/geoip/apple.mrs',
         path: './ruleset/apple_ip.mrs',
         'path-in-bundle': 'geo/geoip/apple.mrs',
@@ -2139,7 +2227,7 @@ function main(config) {
     defaultSelected: '家宽节点',
     providers: {
       anthropic: {
-        ...ruleProviderCommonDomain,
+        ...domainRuleProviderBase,
         url: `${ruleSetBaseUrl}geosite/anthropic.mrs`,
         path: './ruleset/anthropic.mrs',
         'path-in-bundle': 'geo/geosite/anthropic.mrs',
@@ -2200,13 +2288,13 @@ function main(config) {
     priority: true,
     providers: {
       google_scholar: {
-        ...ruleProviderCommonDomain,
+        ...domainRuleProviderBase,
         url: `${ruleSetBaseUrl}geosite/google-scholar.mrs`,
         path: './ruleset/google_scholar.mrs',
         'path-in-bundle': 'geo/geosite/google-scholar.mrs',
       },
       scholar: {
-        ...ruleProviderCommonDomain,
+        ...domainRuleProviderBase,
         url: `${ruleSetBaseUrl}geosite/category-scholar-!cn.mrs`,
         path: './ruleset/scholar.mrs',
         'path-in-bundle': 'geo/geosite/category-scholar-!cn.mrs',

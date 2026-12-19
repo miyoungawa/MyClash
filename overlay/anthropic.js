@@ -28,7 +28,7 @@
     defaultSelected: '家宽节点',
     providers: {
       anthropic: {
-        ...ruleProviderCommonDomain,
+        ...domainRuleProviderBase,
         url: `${ruleSetBaseUrl}geosite/anthropic.mrs`,
         path: './ruleset/anthropic.mrs',
         'path-in-bundle': 'geo/geosite/anthropic.mrs',

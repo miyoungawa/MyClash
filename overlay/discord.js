@@ -8,7 +8,7 @@
   ruleOptionsEnable.Discord = true;
 
   const discordProvider = {
-    ...ruleProviderCommonDomain,
+    ...domainRuleProviderBase,
     url: 'https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/discord.mrs',
     path: './ruleset/discord.mrs',
     'path-in-bundle': 'geo/geosite/discord.mrs',
